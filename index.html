@@ -374,7 +374,7 @@
             let dpr = 1;
             let stars = [];
             let cloudBands = [];
-            let craftTrail = [];
+            let purpleOrbiters = [];
             let simTime = 0;
 
             const starPalette = [
@@ -404,6 +404,15 @@
                     speed: (Math.random() * 0.00018 + 0.00006) * (i % 2 === 0 ? 1 : -1),
                     alpha: Math.random() * 0.14 + 0.04,
                     warmth: Math.random()
+                }));
+
+                purpleOrbiters = Array.from({ length: 28 }, (_, i) => ({
+                    angle: (Math.PI * 2 * i) / 28,
+                    speed: 0.032 + (i % 5) * 0.008,
+                    bandOffset: 10 + (i % 7) * 6.5,
+                    tilt: Math.sin(i * 1.7) * 0.045,
+                    size: 1.4 + (i % 3) * 0.65,
+                    trail: []
                 }));
             }
 
@@ -506,109 +515,76 @@
                 ctx.restore();
             }
 
-            function drawSecondaryBodyAndTrajectory() {
+            function drawStarAndPurpleOrbiters() {
                 const { centerX, centerY, planetRadius } = getHorizonGeometry();
-                const limbY = centerY - planetRadius;
 
-                // Distant warm amber/terracotta planetary body on the upper-right sky
-                const moonX = width * 0.83;
-                const moonY = Math.max(115, height * 0.25);
-                const moonR = Math.min(width, height) * 0.026;
+                // Distant solar star in upper-right sky
+                const sunX = width * 0.82;
+                const sunY = Math.max(120, height * 0.24);
+                const sunR = Math.min(width, height) * 0.034;
 
-                const moonGrad = ctx.createRadialGradient(
-                    moonX - moonR * 0.35, moonY - moonR * 0.35, moonR * 0.1,
-                    moonX, moonY, moonR
+                ctx.save();
+                // Outer solar corona
+                const corona = ctx.createRadialGradient(sunX, sunY, sunR * 0.5, sunX, sunY, sunR * 4.8);
+                corona.addColorStop(0.0, 'rgba(254, 249, 195, 0.55)');
+                corona.addColorStop(0.25, 'rgba(251, 191, 36, 0.24)');
+                corona.addColorStop(0.6, 'rgba(234, 88, 12, 0.08)');
+                corona.addColorStop(1.0, 'rgba(3, 5, 10, 0)');
+                ctx.fillStyle = corona;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, sunR * 4.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Solar photosphere core
+                const sunGrad = ctx.createRadialGradient(
+                    sunX - sunR * 0.25, sunY - sunR * 0.25, sunR * 0.1,
+                    sunX, sunY, sunR
                 );
-                moonGrad.addColorStop(0, '#fed7aa');
-                moonGrad.addColorStop(0.45, '#c26d3a');
-                moonGrad.addColorStop(1, '#27140c');
-
-                ctx.save();
+                sunGrad.addColorStop(0.0, '#ffffff');
+                sunGrad.addColorStop(0.35, '#fef08a');
+                sunGrad.addColorStop(0.78, '#f59e0b');
+                sunGrad.addColorStop(1.0, '#c2410c');
+                ctx.fillStyle = sunGrad;
                 ctx.beginPath();
-                ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
-                ctx.fillStyle = moonGrad;
+                ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
 
-                // Orbital transfer / flight path sweeping across the screen above the horizon
-                const progress = ((simTime * 0.045) % 1.25) - 0.125;
-                const p0 = { x: -40, y: limbY - height * 0.28 };
-                const p1 = { x: width * 0.52, y: limbY - height * 0.42 };
-                const p2 = { x: width + 40, y: limbY - height * 0.14 };
+                // Purple particles rapidly orbiting along the planetary horizon
+                for (let i = 0; i < purpleOrbiters.length; i++) {
+                    const p = purpleOrbiters[i];
+                    p.angle += p.speed;
 
-                // Subtle dashed trajectory arc
-                ctx.save();
-                ctx.beginPath();
-                for (let step = 0; step <= 60; step++) {
-                    const u = step / 60;
-                    const inv = 1 - u;
-                    const qx = inv * inv * p0.x + 2 * inv * u * p1.x + u * u * p2.x;
-                    const qy = inv * inv * p0.y + 2 * inv * u * p1.y + u * u * p2.y;
-                    if (step === 0) ctx.moveTo(qx, qy);
-                    else ctx.lineTo(qx, qy);
-                }
-                ctx.strokeStyle = 'rgba(226, 232, 240, 0.11)';
-                ctx.setLineDash([5, 7]);
-                ctx.lineWidth = 1;
-                ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.restore();
+                    const arcSpan = Math.PI * 0.56;
+                    const normalized = ((p.angle % (Math.PI * 2)) / (Math.PI * 2));
+                    const theta = -Math.PI * 0.5 + (normalized - 0.5) * arcSpan;
+                    const r = planetRadius + p.bandOffset + Math.sin(p.angle * 2) * 5;
 
-                // Current position along quadratic Bezier
-                const t = Math.max(0, Math.min(1, progress));
-                const mt = 1 - t;
-                const cx = mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x;
-                const cy = mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y;
+                    const px = centerX + Math.cos(theta) * r;
+                    const py = centerY + Math.sin(theta) * r + p.tilt * 120;
 
-                // Tangent vector for orientation & exhaust plume
-                const dx = 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
-                const dy = 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
-                const angle = Math.atan2(dy, dx);
+                    p.trail.push({ x: px, y: py });
+                    if (p.trail.length > 14) p.trail.shift();
 
-                craftTrail.push({ x: cx, y: cy });
-                if (craftTrail.length > 36) craftTrail.shift();
+                    for (let t = 1; t < p.trail.length; t++) {
+                        const ratio = t / p.trail.length;
+                        ctx.beginPath();
+                        ctx.moveTo(p.trail[t - 1].x, p.trail[t - 1].y);
+                        ctx.lineTo(p.trail[t].x, p.trail[t].y);
+                        ctx.strokeStyle = `rgba(192, 132, 252, ${ratio * 0.45})`;
+                        ctx.lineWidth = ratio * (p.size * 0.9);
+                        ctx.stroke();
+                    }
 
-                // Multi-tone exhaust trail (amber core -> cyan/ice wake)
-                for (let i = 1; i < craftTrail.length; i++) {
-                    const ratio = i / craftTrail.length;
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(168, 85, 247, 0.85)';
+                    ctx.shadowBlur = 8;
+                    ctx.fillStyle = i % 3 === 0 ? '#e9d5ff' : '#c084fc';
                     ctx.beginPath();
-                    ctx.moveTo(craftTrail[i - 1].x, craftTrail[i - 1].y);
-                    ctx.lineTo(craftTrail[i].x, craftTrail[i].y);
-                    ctx.strokeStyle = ratio > 0.72
-                        ? `rgba(251, 146, 60, ${ratio * 0.75})`
-                        : `rgba(125, 211, 252, ${ratio * 0.35})`;
-                    ctx.lineWidth = ratio * 2.4;
-                    ctx.stroke();
+                    ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
                 }
-
-                // Spacecraft / orbital vehicle marker
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(angle);
-
-                // Thruster plume
-                const plumeGrad = ctx.createLinearGradient(-16, 0, -2, 0);
-                plumeGrad.addColorStop(0, 'rgba(251, 146, 60, 0)');
-                plumeGrad.addColorStop(0.6, 'rgba(251, 146, 60, 0.75)');
-                plumeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
-                ctx.fillStyle = plumeGrad;
-                ctx.beginPath();
-                ctx.moveTo(-2, -1.6);
-                ctx.lineTo(-16, 0);
-                ctx.lineTo(-2, 1.6);
-                ctx.closePath();
-                ctx.fill();
-
-                // Hull
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath();
-                ctx.moveTo(7, 0);
-                ctx.lineTo(-3, -2.6);
-                ctx.lineTo(-1.5, 0);
-                ctx.lineTo(-3, 2.6);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
             }
 
             function animateHero() {
@@ -616,7 +592,7 @@
                 ctx.clearRect(0, 0, width, height);
                 drawStars();
                 drawPlanetaryHorizon();
-                drawSecondaryBodyAndTrajectory();
+                drawStarAndPurpleOrbiters();
                 requestAnimationFrame(animateHero);
             }
 
