@@ -48,14 +48,15 @@
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white min-h-screen relative overflow-x-hidden flex flex-col justify-between">
 
     <!-- Top Hero Span (from top of screen down to the separator above #demo) -->
-    <div class="relative w-full min-h-screen flex flex-col justify-between border-b border-slate-800/80 overflow-hidden bg-slate-950">
-        <!-- Realistic N-Body & Gravitational Field Simulation Canvas -->
+    <div class="relative w-full min-h-screen flex flex-col justify-between border-b border-slate-800/80 overflow-hidden bg-[#03050a]">
+        <!-- Full-Width Cinematic Orbital & Atmospheric Horizon Simulation Canvas -->
         <canvas id="hero-physics-canvas" class="absolute inset-0 w-full h-full z-0 pointer-events-none"></canvas>
-        <!-- Vignette & Left-to-Right Readability Scrim -->
-        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-slate-950/25 bg-gradient-to-b from-slate-950/55 via-transparent to-slate-950/90 z-10 pointer-events-none"></div>
+        <!-- Subtle Left-to-Right & Bottom Scrim for Crisp Typography -->
+        <div class="absolute inset-0 bg-gradient-to-r from-[#03050a]/85 via-[#03050a]/35 to-transparent z-10 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#03050a]/50 via-transparent to-[#03050a]/85 z-10 pointer-events-none"></div>
 
         <!-- Unified Header Navigation -->
-        <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-slate-950/45">
+        <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-slate-950/35">
             <nav class="w-full px-6 lg:px-10 h-16 flex items-center justify-between">
                 <a href="index.html" class="flex items-center gap-3 group">
                     <img src="assets/logo.png" alt="Vectorial Collective Logo" class="w-10 h-10 rounded-xl object-contain group-hover:scale-105 transition-transform bg-black border border-blue-500/30 p-1">
@@ -364,285 +365,264 @@
 
         checkIndexSession();
 
-        // Hero Realistic Velocity-Verlet N-Body & Gravitational Field Simulation
-        (function initHeroPhysicsSim() {
-            const hCanvas = document.getElementById('hero-physics-canvas');
-            const hCtx = hCanvas.getContext('2d');
+        // Full-Width Cinematic Orbital Horizon & Multi-Body Simulation
+        (function initCinematicOrbitalHero() {
+            const canvas = document.getElementById('hero-physics-canvas');
+            const ctx = canvas.getContext('2d');
             let width = 0;
             let height = 0;
             let dpr = 1;
-            let bodies = [];
             let stars = [];
-            let pointer = { x: null, y: null, active: false };
-            const G = 420;
-            const SOFTENING = 28;
-            const DT = 0.016;
+            let cloudBands = [];
+            let craftTrail = [];
+            let simTime = 0;
 
-            function buildSystem() {
-                const cx = width * (width < 768 ? 0.55 : 0.72);
-                const cy = height * 0.52;
-                const scale = Math.min(width, height) * 0.0011;
+            const starPalette = [
+                '224, 242, 254', // O/B blue-white
+                '248, 250, 252', // A/F crisp white
+                '254, 243, 199', // G warm solar
+                '253, 186, 116', // K amber
+                '165, 243, 252'  // cyan-tinted star
+            ];
 
-                // Primary massive body + secondary binary companion + orbiting test masses
-                const primaryMass = 2200;
-                const companionMass = 520;
-                const companionDist = Math.min(width, height) * 0.19;
-                const companionSpeed = Math.sqrt((G * primaryMass) / companionDist) * 0.72;
-
-                bodies = [
-                    {
-                        x: cx,
-                        y: cy,
-                        vx: 0,
-                        vy: 0,
-                        mass: primaryMass,
-                        radius: 14,
-                        color: '#60a5fa',
-                        glow: 'rgba(59, 130, 246, 0.55)',
-                        fixed: true,
-                        trail: []
-                    },
-                    {
-                        x: cx + companionDist,
-                        y: cy,
-                        vx: 0,
-                        vy: companionSpeed,
-                        mass: companionMass,
-                        radius: 6.5,
-                        color: '#38bdf8',
-                        glow: 'rgba(56, 189, 248, 0.45)',
-                        fixed: false,
-                        trail: []
-                    }
-                ];
-
-                const ringRadii = [
-                    companionDist * 0.58,
-                    companionDist * 0.85,
-                    companionDist * 1.18,
-                    companionDist * 1.48,
-                    companionDist * 1.78
-                ];
-
-                ringRadii.forEach((r, idx) => {
-                    const count = 4 + idx * 2;
-                    for (let k = 0; k < count; k++) {
-                        const theta = (Math.PI * 2 * k) / count + idx * 0.5;
-                        const bx = cx + Math.cos(theta) * r;
-                        const by = cy + Math.sin(theta) * r;
-                        const vMag = Math.sqrt((G * primaryMass) / r) * (0.94 + Math.random() * 0.08);
-                        const tx = -Math.sin(theta) * vMag;
-                        const ty = Math.cos(theta) * vMag;
-
-                        bodies.push({
-                            x: bx,
-                            y: by,
-                            vx: tx,
-                            vy: ty,
-                            mass: 3 + (k % 3) * 2,
-                            radius: 1.6 + (k % 3) * 0.65,
-                            color: k % 4 === 0 ? '#93c5fd' : '#cbd5e1',
-                            glow: 'rgba(147, 197, 253, 0.3)',
-                            fixed: false,
-                            trail: []
-                        });
-                    }
-                });
-
-                stars = Array.from({ length: Math.floor((width * height) / 14000) }, () => ({
+            function buildScene() {
+                stars = Array.from({ length: Math.min(220, Math.floor((width * height) / 6500)) }, () => ({
                     x: Math.random() * width,
-                    y: Math.random() * height,
-                    r: Math.random() * 1.1 + 0.3,
-                    alpha: Math.random() * 0.45 + 0.12
+                    y: Math.random() * height * 0.78,
+                    r: Math.random() * 1.45 + 0.35,
+                    rgb: starPalette[Math.floor(Math.random() * starPalette.length)],
+                    baseAlpha: Math.random() * 0.65 + 0.2,
+                    twinkleSpeed: Math.random() * 0.02 + 0.005,
+                    phase: Math.random() * Math.PI * 2
+                }));
+
+                cloudBands = Array.from({ length: 18 }, (_, i) => ({
+                    angleOffset: (Math.random() - 0.5) * 1.3,
+                    radialOffset: 16 + Math.random() * 130,
+                    arcSpan: 0.14 + Math.random() * 0.34,
+                    thickness: 2 + Math.random() * 6,
+                    speed: (Math.random() * 0.00018 + 0.00006) * (i % 2 === 0 ? 1 : -1),
+                    alpha: Math.random() * 0.14 + 0.04,
+                    warmth: Math.random()
                 }));
             }
 
-            function resizeHeroCanvas() {
-                const parent = hCanvas.parentElement;
+            function resizeCanvas() {
+                const parent = canvas.parentElement;
                 dpr = Math.min(window.devicePixelRatio || 1, 2);
                 width = parent.clientWidth;
                 height = parent.clientHeight;
-                hCanvas.width = Math.floor(width * dpr);
-                hCanvas.height = Math.floor(height * dpr);
-                hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                buildSystem();
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                buildScene();
             }
 
-            function computeAccelerations() {
-                const acc = bodies.map(() => ({ ax: 0, ay: 0 }));
-                for (let i = 0; i < bodies.length; i++) {
-                    for (let j = 0; j < bodies.length; j++) {
-                        if (i === j) continue;
-                        const dx = bodies[j].x - bodies[i].x;
-                        const dy = bodies[j].y - bodies[i].y;
-                        const distSq = dx * dx + dy * dy + SOFTENING * SOFTENING;
-                        const invDist = 1 / Math.sqrt(distSq);
-                        const invDist3 = invDist * invDist * invDist;
-                        const force = G * bodies[j].mass * invDist3;
-                        acc[i].ax += dx * force;
-                        acc[i].ay += dy * force;
-                    }
-                    if (pointer.active && pointer.x !== null && pointer.y !== null && !bodies[i].fixed) {
-                        const dx = pointer.x - bodies[i].x;
-                        const dy = pointer.y - bodies[i].y;
-                        const distSq = dx * dx + dy * dy + 9000;
-                        const invDist = 1 / Math.sqrt(distSq);
-                        const pForce = G * 450 * invDist * invDist * invDist;
-                        acc[i].ax += dx * pForce;
-                        acc[i].ay += dy * pForce;
-                    }
-                }
-                return acc;
+            // Large circular arc sweeping across the full width from left to right
+            function getHorizonGeometry() {
+                const span = Math.max(width, 900);
+                const planetRadius = span * 1.35;
+                const centerX = width * 0.52;
+                const centerY = height * 0.86 + planetRadius;
+                return { centerX, centerY, planetRadius };
             }
 
-            function stepPhysics(dt) {
-                const acc1 = computeAccelerations();
-                for (let i = 0; i < bodies.length; i++) {
-                    const b = bodies[i];
-                    if (b.fixed) continue;
-                    b.x += b.vx * dt + 0.5 * acc1[i].ax * dt * dt;
-                    b.y += b.vy * dt + 0.5 * acc1[i].ay * dt * dt;
-                }
-
-                const acc2 = computeAccelerations();
-                for (let i = 0; i < bodies.length; i++) {
-                    const b = bodies[i];
-                    if (b.fixed) continue;
-                    b.vx += 0.5 * (acc1[i].ax + acc2[i].ax) * dt;
-                    b.vy += 0.5 * (acc1[i].ay + acc2[i].ay) * dt;
-
-                    // Soft boundary containment so bodies stay inside the hero frame
-                    const margin = 40;
-                    const cx = width * (width < 768 ? 0.55 : 0.72);
-                    const cy = height * 0.52;
-                    if (b.x < margin || b.x > width - margin || b.y < margin || b.y > height - margin) {
-                        const toCenterX = cx - b.x;
-                        const toCenterY = cy - b.y;
-                        const dist = Math.hypot(toCenterX, toCenterY) || 1;
-                        b.vx += (toCenterX / dist) * 18;
-                        b.vy += (toCenterY / dist) * 18;
-                    }
-
-                    b.trail.push({ x: b.x, y: b.y });
-                    if (b.trail.length > 42) {
-                        b.trail.shift();
-                    }
+            function drawStars() {
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    const twinkle = 0.72 + 0.28 * Math.sin(simTime * s.twinkleSpeed * 60 + s.phase);
+                    ctx.fillStyle = `rgba(${s.rgb}, ${s.baseAlpha * twinkle})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
                 }
             }
 
-            function drawGravitationalField() {
-                const spacing = 54;
-                const cols = Math.ceil(width / spacing) + 1;
-                const rows = Math.ceil(height / spacing) + 1;
+            function drawPlanetaryHorizon() {
+                const { centerX, centerY, planetRadius } = getHorizonGeometry();
+                const limbY = centerY - planetRadius;
 
-                hCtx.save();
-                hCtx.strokeStyle = 'rgba(59, 130, 246, 0.08)';
-                hCtx.lineWidth = 1;
+                // Multi-layered atmospheric scattering glow above the sunlit limb
+                const atmoGlow = ctx.createRadialGradient(
+                    width * 0.68, limbY - 10, planetRadius * 0.96,
+                    width * 0.58, limbY - 40, planetRadius * 1.14
+                );
+                atmoGlow.addColorStop(0.0, 'rgba(251, 146, 60, 0.34)');   // Warm solar/amber horizon edge
+                atmoGlow.addColorStop(0.22, 'rgba(56, 189, 248, 0.28)');  // Atmospheric cyan-blue
+                atmoGlow.addColorStop(0.52, 'rgba(59, 130, 246, 0.10)');  // Upper stratosphere blue
+                atmoGlow.addColorStop(1.0, 'rgba(3, 5, 10, 0)');
 
-                for (let r = 0; r < rows; r++) {
-                    hCtx.beginPath();
-                    for (let c = 0; c < cols; c++) {
-                        let gx = c * spacing;
-                        let gy = r * spacing;
+                ctx.save();
+                ctx.fillStyle = atmoGlow;
+                ctx.fillRect(0, 0, width, height);
+                ctx.restore();
 
-                        // Subtle gravitational deflection toward primary & companion masses
-                        for (let k = 0; k < Math.min(2, bodies.length); k++) {
-                            const mBody = bodies[k];
-                            const dx = mBody.x - gx;
-                            const dy = mBody.y - gy;
-                            const d2 = dx * dx + dy * dy + 16000;
-                            const pull = (mBody.mass * 1.4) / d2;
-                            gx += dx * pull;
-                            gy += dy * pull;
-                        }
+                // Planetary surface body
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, planetRadius, 0, Math.PI * 2);
 
-                        if (c === 0) hCtx.moveTo(gx, gy);
-                        else hCtx.lineTo(gx, gy);
-                    }
-                    hCtx.stroke();
+                const surfaceGrad = ctx.createLinearGradient(0, limbY, width, height);
+                surfaceGrad.addColorStop(0.0, '#0f2942');
+                surfaceGrad.addColorStop(0.18, '#091626');
+                surfaceGrad.addColorStop(0.55, '#050b14');
+                surfaceGrad.addColorStop(1.0, '#020408');
+                ctx.fillStyle = surfaceGrad;
+                ctx.fill();
+
+                // Clip inside planet to draw subtle drifting cloud/weather striations
+                ctx.clip();
+                const baseAngle = -Math.PI / 2;
+                for (let i = 0; i < cloudBands.length; i++) {
+                    const band = cloudBands[i];
+                    const a = baseAngle + band.angleOffset + simTime * band.speed;
+                    const r = planetRadius + band.radialOffset;
+                    const startA = a - band.arcSpan * 0.5;
+                    const endA = a + band.arcSpan * 0.5;
+
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, r, startA, endA);
+                    ctx.strokeStyle = band.warmth > 0.65
+                        ? `rgba(253, 186, 116, ${band.alpha})`
+                        : `rgba(125, 211, 252, ${band.alpha})`;
+                    ctx.lineWidth = band.thickness;
+                    ctx.stroke();
                 }
-                hCtx.restore();
+                ctx.restore();
+
+                // Crisp sunlit limb rim (warm gold on right/center-right fading to cool sky-blue)
+                ctx.save();
+                const rimGrad = ctx.createLinearGradient(0, limbY, width, limbY + 40);
+                rimGrad.addColorStop(0.0, 'rgba(56, 189, 248, 0.25)');
+                rimGrad.addColorStop(0.45, 'rgba(125, 211, 252, 0.75)');
+                rimGrad.addColorStop(0.75, 'rgba(253, 186, 116, 0.92)');
+                rimGrad.addColorStop(1.0, 'rgba(251, 146, 60, 0.45)');
+
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, planetRadius, -Math.PI * 0.65, -Math.PI * 0.35);
+                ctx.strokeStyle = rimGrad;
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+                ctx.restore();
             }
 
-            function renderHero() {
-                hCtx.clearRect(0, 0, width, height);
+            function drawSecondaryBodyAndTrajectory() {
+                const { centerX, centerY, planetRadius } = getHorizonGeometry();
+                const limbY = centerY - planetRadius;
 
-                // Background starfield
-                for (let s = 0; s < stars.length; s++) {
-                    const st = stars[s];
-                    hCtx.fillStyle = `rgba(148, 163, 184, ${st.alpha})`;
-                    hCtx.beginPath();
-                    hCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-                    hCtx.fill();
+                // Distant warm amber/terracotta planetary body on the upper-right sky
+                const moonX = width * 0.83;
+                const moonY = Math.max(115, height * 0.25);
+                const moonR = Math.min(width, height) * 0.026;
+
+                const moonGrad = ctx.createRadialGradient(
+                    moonX - moonR * 0.35, moonY - moonR * 0.35, moonR * 0.1,
+                    moonX, moonY, moonR
+                );
+                moonGrad.addColorStop(0, '#fed7aa');
+                moonGrad.addColorStop(0.45, '#c26d3a');
+                moonGrad.addColorStop(1, '#27140c');
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+                ctx.fillStyle = moonGrad;
+                ctx.fill();
+                ctx.restore();
+
+                // Orbital transfer / flight path sweeping across the screen above the horizon
+                const progress = ((simTime * 0.045) % 1.25) - 0.125;
+                const p0 = { x: -40, y: limbY - height * 0.28 };
+                const p1 = { x: width * 0.52, y: limbY - height * 0.42 };
+                const p2 = { x: width + 40, y: limbY - height * 0.14 };
+
+                // Subtle dashed trajectory arc
+                ctx.save();
+                ctx.beginPath();
+                for (let step = 0; step <= 60; step++) {
+                    const u = step / 60;
+                    const inv = 1 - u;
+                    const qx = inv * inv * p0.x + 2 * inv * u * p1.x + u * u * p2.x;
+                    const qy = inv * inv * p0.y + 2 * inv * u * p1.y + u * u * p2.y;
+                    if (step === 0) ctx.moveTo(qx, qy);
+                    else ctx.lineTo(qx, qy);
+                }
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.11)';
+                ctx.setLineDash([5, 7]);
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Current position along quadratic Bezier
+                const t = Math.max(0, Math.min(1, progress));
+                const mt = 1 - t;
+                const cx = mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x;
+                const cy = mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y;
+
+                // Tangent vector for orientation & exhaust plume
+                const dx = 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+                const dy = 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+                const angle = Math.atan2(dy, dx);
+
+                craftTrail.push({ x: cx, y: cy });
+                if (craftTrail.length > 36) craftTrail.shift();
+
+                // Multi-tone exhaust trail (amber core -> cyan/ice wake)
+                for (let i = 1; i < craftTrail.length; i++) {
+                    const ratio = i / craftTrail.length;
+                    ctx.beginPath();
+                    ctx.moveTo(craftTrail[i - 1].x, craftTrail[i - 1].y);
+                    ctx.lineTo(craftTrail[i].x, craftTrail[i].y);
+                    ctx.strokeStyle = ratio > 0.72
+                        ? `rgba(251, 146, 60, ${ratio * 0.75})`
+                        : `rgba(125, 211, 252, ${ratio * 0.35})`;
+                    ctx.lineWidth = ratio * 2.4;
+                    ctx.stroke();
                 }
 
-                drawGravitationalField();
+                // Spacecraft / orbital vehicle marker
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(angle);
 
-                // Sub-steps for numerical accuracy
-                for (let sub = 0; sub < 2; sub++) {
-                    stepPhysics(DT * 0.5);
-                }
+                // Thruster plume
+                const plumeGrad = ctx.createLinearGradient(-16, 0, -2, 0);
+                plumeGrad.addColorStop(0, 'rgba(251, 146, 60, 0)');
+                plumeGrad.addColorStop(0.6, 'rgba(251, 146, 60, 0.75)');
+                plumeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
+                ctx.fillStyle = plumeGrad;
+                ctx.beginPath();
+                ctx.moveTo(-2, -1.6);
+                ctx.lineTo(-16, 0);
+                ctx.lineTo(-2, 1.6);
+                ctx.closePath();
+                ctx.fill();
 
-                // Draw orbital trails and bodies
-                for (let i = 0; i < bodies.length; i++) {
-                    const b = bodies[i];
-
-                    if (b.trail.length > 1) {
-                        for (let t = 1; t < b.trail.length; t++) {
-                            const ratio = t / b.trail.length;
-                            hCtx.beginPath();
-                            hCtx.moveTo(b.trail[t - 1].x, b.trail[t - 1].y);
-                            hCtx.lineTo(b.trail[t].x, b.trail[t].y);
-                            hCtx.strokeStyle = b.fixed
-                                ? `rgba(96, 165, 250, ${ratio * 0.35})`
-                                : `rgba(56, 189, 248, ${ratio * (b.mass > 100 ? 0.35 : 0.16)})`;
-                            hCtx.lineWidth = b.mass > 100 ? ratio * 2.2 : ratio * 1.1;
-                            hCtx.stroke();
-                        }
-                    }
-
-                    // Body glow & core
-                    hCtx.save();
-                    if (b.fixed) {
-                        const radGrad = hCtx.createRadialGradient(b.x, b.y, 2, b.x, b.y, 90);
-                        radGrad.addColorStop(0, 'rgba(59, 130, 246, 0.38)');
-                        radGrad.addColorStop(0.45, 'rgba(29, 78, 216, 0.12)');
-                        radGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
-                        hCtx.fillStyle = radGrad;
-                        hCtx.beginPath();
-                        hCtx.arc(b.x, b.y, 90, 0, Math.PI * 2);
-                        hCtx.fill();
-                    }
-
-                    hCtx.shadowColor = b.glow;
-                    hCtx.shadowBlur = b.fixed ? 20 : 8;
-                    hCtx.fillStyle = b.color;
-                    hCtx.beginPath();
-                    hCtx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-                    hCtx.fill();
-                    hCtx.restore();
-                }
-
-                requestAnimationFrame(renderHero);
+                // Hull
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.moveTo(7, 0);
+                ctx.lineTo(-3, -2.6);
+                ctx.lineTo(-1.5, 0);
+                ctx.lineTo(-3, 2.6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
             }
 
-            window.addEventListener('resize', resizeHeroCanvas);
-            window.addEventListener('mousemove', (e) => {
-                const rect = hCanvas.getBoundingClientRect();
-                if (e.clientY <= rect.bottom) {
-                    pointer.x = e.clientX - rect.left;
-                    pointer.y = e.clientY - rect.top;
-                    pointer.active = true;
-                } else {
-                    pointer.active = false;
-                }
-            });
-            window.addEventListener('mouseleave', () => {
-                pointer.active = false;
-            });
+            function animateHero() {
+                simTime += 1;
+                ctx.clearRect(0, 0, width, height);
+                drawStars();
+                drawPlanetaryHorizon();
+                drawSecondaryBodyAndTrajectory();
+                requestAnimationFrame(animateHero);
+            }
 
-            resizeHeroCanvas();
-            renderHero();
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            animateHero();
         })();
 
         // Simulator Logic
