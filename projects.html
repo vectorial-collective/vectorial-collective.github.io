@@ -60,7 +60,7 @@
         <p class="text-slate-400 text-sm mb-8">Explore open-source projects and tools published by our operators</p>
         
         <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-black border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+            <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
                 <div>
                     <a href="https://github.com/vectorial-collective/escape-velocity-calculator" target="_blank" class="font-mono text-sm text-blue-500 font-semibold hover:underline">escape-velocity-calculator</a>
                     <p class="text-xs text-slate-400 mt-2">Computational escape velocity model calculating planetary escape speeds using input.</p>
@@ -98,7 +98,7 @@
 
         if (projects && projects.length > 0) {
             grid.innerHTML = projects.map(p => `
-                <div class="bg-black border border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-slate-700 transition-all">
+                <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-slate-700 transition-all">
                     <div>
                         <a href="${p.repo_url || '#'}" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-blue-500 font-semibold hover:underline truncate block">${p.title}</a>
                         <p class="text-xs text-slate-400 mt-2 line-clamp-2">${p.description || 'Computational physics model built and maintained by collective operators.'}</p>
