@@ -327,21 +327,7 @@
         const { createClient } = supabase;
         const _supabase = createClient('https://aqrcbiwsnkgrgjdxbpes.supabase.co', 'sb_publishable_QXW8wZWU9NAJukzkhmoYiQ_GiunATxY');
 
-        async function checkIndexSession() {
-            const { data: { session } } = await _supabase.auth.getSession();
-            if (session) {
-                const actionsContainer = document.getElementById('nav-actions');
-                if (actionsContainer) {
-                    const dashboardBtn = document.createElement('a');
-                    dashboardBtn.href = 'dashboard.html';
-                    dashboardBtn.className = 'inline-flex items-center gap-2 bg-blue-800 hover:bg-blue-700 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition-all';
-                    dashboardBtn.innerHTML = `<i class="fa-solid fa-gauge-high text-xs"></i><span>Dashboard</span>`;
-                    actionsContainer.prepend(dashboardBtn);
-                }
-            }
-        }
 
-        checkIndexSession();
 
         // Full-Width Cinematic Orbital Horizon & Multi-Body Simulation
         (function initCinematicOrbitalHero() {
