@@ -23,10 +23,10 @@
         }
     </script>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-800 selection:text-white min-h-screen flex flex-col justify-between">
+<body class="bg-black text-slate-100 font-sans antialiased selection:bg-blue-800 selection:text-white min-h-screen flex flex-col justify-between">
 
     <!-- Unified Header Navigation -->
-    <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-slate-950/35">
+    <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-black/35">
             <nav class="w-full px-6 lg:px-10 h-16 flex items-center justify-between">
                 <a href="/" class="flex items-center gap-3 group">
                     <img src="assets/logo.png" alt="Vectorial Collective Logo" class="w-10 h-10 rounded-xl object-contain group-hover:scale-105 transition-transform bg-black border border-blue-700/40 p-1">
@@ -47,7 +47,7 @@
 
                 <div id="nav-actions" class="flex items-center gap-3">
                     <a href="https://github.com/vectorial-collective" target="_blank" rel="noopener noreferrer" 
-                       class="hidden sm:inline-flex items-center gap-2 text-slate-300 hover:text-white bg-slate-900/90 hover:bg-slate-800 px-3.5 py-1.5 rounded-lg border border-slate-700/70 text-xs font-semibold transition-all">
+                       class="hidden sm:inline-flex items-center gap-2 text-slate-300 hover:text-white bg-black/90 hover:bg-slate-800 px-3.5 py-1.5 rounded-lg border border-slate-700/70 text-xs font-semibold transition-all">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
                         <span>GitHub</span>
                     </a>
@@ -60,7 +60,7 @@
         <p class="text-slate-400 text-sm mb-8">Explore open-source projects and tools published by our operators</p>
         
         <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+            <div class="bg-black border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
                 <div>
                     <a href="https://github.com/vectorial-collective/escape-velocity-calculator" target="_blank" class="font-mono text-sm text-blue-500 font-semibold hover:underline">escape-velocity-calculator</a>
                     <p class="text-xs text-slate-400 mt-2">Computational escape velocity model calculating planetary escape speeds using input.</p>
@@ -98,7 +98,7 @@
 
         if (projects && projects.length > 0) {
             grid.innerHTML = projects.map(p => `
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-slate-700 transition-all">
+                <div class="bg-black border border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-slate-700 transition-all">
                     <div>
                         <a href="${p.repo_url || '#'}" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-blue-500 font-semibold hover:underline truncate block">${p.title}</a>
                         <p class="text-xs text-slate-400 mt-2 line-clamp-2">${p.description || 'Computational physics model built and maintained by collective operators.'}</p>
@@ -111,7 +111,7 @@
             `).join('');
         } else {
             grid.innerHTML = `
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center col-span-2 text-xs font-mono text-slate-400">
+                <div class="bg-black border border-slate-800 rounded-xl p-6 text-center col-span-2 text-xs font-mono text-slate-400">
                     No active collective projects found in the registry yet.
                 </div>
             `;
