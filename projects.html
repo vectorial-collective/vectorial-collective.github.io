@@ -120,5 +120,103 @@
 
     loadAllProjects();
 </script>
+<script>
+        // Smooth scrolling animation for anchor & cross-page section links
+        (function initSmoothSectionScroll() {
+            const DURATION_MS = 750;
+
+            function easeInOutCubic(t) {
+                return t < 0.5
+                    ? 4 * t * t * t
+                    : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+
+            function getTargetOffsetY(el) {
+                const header = document.querySelector('header');
+                const headerHeight = header ? header.getBoundingClientRect().height : 64;
+                const extraGap = Math.round(window.innerHeight * 0.04);
+                const rect = el.getBoundingClientRect();
+                return Math.max(0, rect.top + window.scrollY - headerHeight - extraGap);
+            }
+
+            function animateScrollTo(targetY, updateHashId) {
+                const startY = window.scrollY || window.pageYOffset || 0;
+                const distance = targetY - startY;
+                if (Math.abs(distance) < 2) {
+                    window.scrollTo(0, targetY);
+                    if (updateHashId) {
+                        history.replaceState(null, '', '#' + updateHashId);
+                    }
+                    return;
+                }
+
+                const startTime = performance.now();
+
+                function step(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(1, elapsed / DURATION_MS);
+                    const eased = easeInOutCubic(progress);
+                    window.scrollTo(0, Math.round(startY + distance * eased));
+
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else if (updateHashId) {
+                        history.replaceState(null, '', '#' + updateHashId);
+                    }
+                }
+
+                requestAnimationFrame(step);
+            }
+
+            document.addEventListener('click', function (e) {
+                const link = e.target.closest('a[href]');
+                if (!link) return;
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+                const href = link.getAttribute('href');
+                if (!href || !href.includes('#')) return;
+
+                const url = new URL(href, window.location.href);
+                const sameOrigin = url.origin === window.location.origin;
+                const samePage = sameOrigin && (
+                    url.pathname === window.location.pathname ||
+                    (url.pathname === '/' && (window.location.pathname === '/' || window.location.pathname.endsWith('/index.html') || window.location.pathname.includes('index')))
+                );
+
+                const hashId = url.hash ? decodeURIComponent(url.hash.slice(1)) : '';
+                if (!hashId) return;
+
+                if (samePage) {
+                    const targetEl = document.getElementById(hashId);
+                    if (targetEl) {
+                        e.preventDefault();
+                        animateScrollTo(getTargetOffsetY(targetEl), hashId);
+                    }
+                } else if (sameOrigin && (url.pathname === '/' || url.pathname.endsWith('.html'))) {
+                    e.preventDefault();
+                    sessionStorage.setItem('vcSmoothScrollTarget', hashId);
+                    window.location.href = url.pathname + url.search;
+                }
+            });
+
+            window.addEventListener('load', function () {
+                const pendingId = sessionStorage.getItem('vcSmoothScrollTarget');
+                const directHash = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)) : '';
+                const targetId = pendingId || directHash;
+                if (pendingId) {
+                    sessionStorage.removeItem('vcSmoothScrollTarget');
+                }
+                if (!targetId) return;
+
+                const targetEl = document.getElementById(targetId);
+                if (targetEl) {
+                    window.scrollTo(0, 0);
+                    setTimeout(function () {
+                        animateScrollTo(getTargetOffsetY(targetEl), targetId);
+                    }, 80);
+                }
+            });
+        })();
+</script>
 </body>
 </html>
