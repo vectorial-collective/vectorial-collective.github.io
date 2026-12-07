@@ -235,20 +235,14 @@
     </footer>
 
     <script>
-        // Execution endpoint (Piston API v2 format)
-        // Swap this URL if you deploy a custom Cloudflare Worker proxy or self-hosted Piston instance.
-        const EXECUTION_API_URL = 'https://emkc.org/api/v2/piston/execute';
-
-        const LANGUAGE_CONFIG = {
-            python: {
-                pistonLang: 'python',
-                version: '3.10.0',
-                filename: 'orbital_sim.py',
-                mode: 'python',
-                template: `import math
+const LANGUAGE_CONFIG = {
+    python: {
+        filename: 'orbital_sim.py',
+        mode: 'python',
+        template: `import math
 
 # Vectorial Collective — Orbital Velocity & Period Calculator
-G = 6.67430e-11  # Gravitational constant (m^3 kg^-1 s^-2)
+G = 6.67430e-11     # Gravitational constant (m^3 kg^-1 s^-2)
 M_EARTH = 5.972e24  # Mass of Earth (kg)
 R_EARTH = 6.371e6   # Radius of Earth (m)
 
@@ -263,17 +257,15 @@ for alt in [408, 20200, 35786]:
     v_orb, v_esc, period = orbital_metrics(alt)
     print(f"Altitude: {alt:>6} km | v_orb: {v_orb:8.2f} m/s | v_esc: {v_esc:8.2f} m/s | Period: {period:8.1f} min")
 `
-            },
-            cpp: {
-                pistonLang: 'c++',
-                version: '10.2.0',
-                filename: 'kinematics.cpp',
-                mode: 'text/x-c++src',
-                template: `#include <iostream>
-#include <iomanip>
+    },
+    cpp: {
+        filename: 'kinematics.cpp',
+        mode: 'text/x-c++src',
+        template: `#include <iostream>
 #include <cmath>
+using namespace std;
 
-// Vectorial Collective — RK4 Free-Fall With Quadratic Air Drag
+// Vectorial Collective — Free-Fall With Quadratic Air Drag
 int main() {
     const double g = 9.80665;     // m/s^2
     const double rho = 1.225;     // Air density (kg/m^3)
@@ -286,16 +278,13 @@ int main() {
     double v = 0.0;               // Initial velocity (m/s)
     double t = 0.0;
 
-    std::cout << std::fixed << std::setprecision(2);
-    std::cout << "Time (s) | Altitude (m) | Velocity (m/s)\\n";
-    std::cout << "------------------------------------------\\n";
+    cout << "Time (s) | Altitude (m) | Velocity (m/s)" << endl;
+    cout << "------------------------------------------" << endl;
 
     while (y > 0.0 && t <= 10.0) {
-        std::cout << std::setw(8) << t << " | "
-                  << std::setw(12) << y << " | "
-                  << std::setw(14) << v << "\\n";
+        cout << t << " s      | " << y << " m     | " << v << " m/s" << endl;
 
-        double drag = 0.5 * rho * Cd * area * v * std::abs(v);
+        double drag = 0.5 * rho * Cd * area * v * abs(v);
         double a = -g - (drag / mass);
         v += a * dt;
         y += v * dt;
@@ -305,13 +294,11 @@ int main() {
     return 0;
 }
 `
-            },
-            javascript: {
-                pistonLang: 'javascript',
-                version: '18.15.0',
-                filename: 'escape_velocity.js',
-                mode: 'javascript',
-                template: `// Vectorial Collective — Planetary Escape Velocity Table
+    },
+    javascript: {
+        filename: 'escape_velocity.js',
+        mode: 'javascript',
+        template: `// Vectorial Collective — Planetary Escape Velocity Table
 const G = 6.6743e-11;
 
 const bodies = [
@@ -326,160 +313,226 @@ for (const body of bodies) {
     console.log(\`\${body.name.padEnd(8)} -> Escape Velocity: \${vEsc.toFixed(2)} m/s (\${(vEsc * 3.6).toFixed(0)} km/h)\`);
 }
 `
-            }
-        };
+    }
+};
 
-        // Initialize CodeMirror
-        const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
-            mode: LANGUAGE_CONFIG.python.mode,
-            lineNumbers: true,
-            autoCloseBrackets: true,
-            matchBrackets: true,
-            indentUnit: 4,
-            tabSize: 4,
-            indentWithTabs: false,
-            extraKeys: {
-                'Ctrl-Enter': () => runCode(),
-                'Cmd-Enter': () => runCode(),
-                'Tab': (cm) => {
-                    if (cm.somethingSelected()) {
-                        cm.indentSelection('add');
-                    } else {
-                        cm.replaceSelection('    ', 'end');
-                    }
-                }
-            }
-        });
-
-        const langSelect = document.getElementById('language-select');
-        const fileTabName = document.getElementById('file-tab-name');
-        const cursorPos = document.getElementById('cursor-pos');
-        const outputConsole = document.getElementById('output-console');
-        const execStatus = document.getElementById('exec-status');
-        const runBtn = document.getElementById('run-btn');
-        const runIcon = document.getElementById('run-icon');
-        const runLabel = document.getElementById('run-label');
-
-        // Store user edits per language so switching languages preserves work
-        const savedBuffers = {
-            python: LANGUAGE_CONFIG.python.template,
-            cpp: LANGUAGE_CONFIG.cpp.template,
-            javascript: LANGUAGE_CONFIG.javascript.template
-        };
-        let currentLang = 'python';
-
-        editor.setValue(savedBuffers.python);
-
-        editor.on('cursorActivity', () => {
-            const pos = editor.getCursor();
-            cursorPos.textContent = `Ln ${pos.line + 1}, Col ${pos.ch + 1}`;
-        });
-
-        langSelect.addEventListener('change', () => {
-            savedBuffers[currentLang] = editor.getValue();
-            currentLang = langSelect.value;
-            const cfg = LANGUAGE_CONFIG[currentLang];
-            editor.setOption('mode', cfg.mode);
-            editor.setValue(savedBuffers[currentLang]);
-            fileTabName.textContent = cfg.filename;
-        });
-
-        document.getElementById('reset-template-btn').addEventListener('click', () => {
-            const cfg = LANGUAGE_CONFIG[currentLang];
-            savedBuffers[currentLang] = cfg.template;
-            editor.setValue(cfg.template);
-        });
-
-        document.getElementById('copy-code-btn').addEventListener('click', async () => {
-            await navigator.clipboard.writeText(editor.getValue());
-            const label = document.getElementById('copy-btn-label');
-            label.textContent = 'Copied!';
-            setTimeout(() => { label.textContent = 'Copy'; }, 1500);
-        });
-
-        document.getElementById('clear-output-btn').addEventListener('click', () => {
-            outputConsole.textContent = '';
-            outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-200 overflow-auto whitespace-pre-wrap break-words';
-            execStatus.textContent = 'Cleared';
-            execStatus.className = 'text-[11px] font-mono text-slate-400';
-        });
-
-        async function runCode() {
-            const cfg = LANGUAGE_CONFIG[currentLang];
-            const sourceCode = editor.getValue();
-            const stdinData = document.getElementById('stdin-input').value;
-
-            if (!sourceCode.trim()) {
-                outputConsole.textContent = 'Error: Editor is empty.';
-                return;
-            }
-
-            // Loading state
-            runBtn.disabled = true;
-            runIcon.className = 'fa-solid fa-circle-notch fa-spin';
-            runLabel.textContent = 'Running...';
-            execStatus.textContent = 'Executing...';
-            execStatus.className = 'text-[11px] font-mono text-blue-400';
-            outputConsole.textContent = 'Compiling & running on remote sandbox...';
-
-            const startTime = performance.now();
-
-            try {
-                const response = await fetch(EXECUTION_API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        language: cfg.pistonLang,
-                        version: cfg.version,
-                        files: [{ name: cfg.filename, content: sourceCode }],
-                        stdin: stdinData
-                    })
-                });
-
-                if (!response.ok) {
-                    throw new Error(`Execution server returned HTTP ${response.status}`);
-                }
-
-                const data = await response.json();
-                const elapsedMs = Math.round(performance.now() - startTime);
-
-                // Check compiler errors (for C++)
-                if (data.compile && data.compile.code !== 0) {
-                    outputConsole.textContent = data.compile.stderr || data.compile.output || 'Compilation failed.';
-                    outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-rose-400 overflow-auto whitespace-pre-wrap break-words';
-                    execStatus.textContent = `Compile Error (${elapsedMs}ms)`;
-                    execStatus.className = 'text-[11px] font-mono text-rose-400';
-                    return;
-                }
-
-                const run = data.run || {};
-                const stdout = run.stdout || '';
-                const stderr = run.stderr || '';
-                const combined = [stdout, stderr].filter(Boolean).join('\n');
-
-                outputConsole.textContent = combined || '(Program exited with no output)';
-                if (run.code !== 0) {
-                    outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-amber-300 overflow-auto whitespace-pre-wrap break-words';
-                    execStatus.textContent = `Exit Code ${run.code} (${elapsedMs}ms)`;
-                    execStatus.className = 'text-[11px] font-mono text-amber-400';
-                } else {
-                    outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-emerald-300 overflow-auto whitespace-pre-wrap break-words';
-                    execStatus.textContent = `Exit Code 0 (${elapsedMs}ms)`;
-                    execStatus.className = 'text-[11px] font-mono text-emerald-400';
-                }
-            } catch (err) {
-                outputConsole.textContent = `Execution Request Failed: ${err.message}\n\nTip: If the public execution endpoint is rate-limited, point EXECUTION_API_URL in sandbox.html to your own Cloudflare Worker or self-hosted Piston instance.`;
-                outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-rose-400 overflow-auto whitespace-pre-wrap break-words';
-                execStatus.textContent = 'Connection Error';
-                execStatus.className = 'text-[11px] font-mono text-rose-400';
-            } finally {
-                runBtn.disabled = false;
-                runIcon.className = 'fa-solid fa-play';
-                runLabel.textContent = 'Run Code';
+// Initialize CodeMirror
+const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+    mode: LANGUAGE_CONFIG.python.mode,
+    lineNumbers: true,
+    autoCloseBrackets: true,
+    matchBrackets: true,
+    indentUnit: 4,
+    tabSize: 4,
+    indentWithTabs: false,
+    extraKeys: {
+        'Ctrl-Enter': () => runCode(),
+        'Cmd-Enter': () => runCode(),
+        'Tab': (cm) => {
+            if (cm.somethingSelected()) {
+                cm.indentSelection('add');
+            } else {
+                cm.replaceSelection('    ', 'end');
             }
         }
+    }
+});
 
-        runBtn.addEventListener('click', runCode);
+const langSelect = document.getElementById('language-select');
+const fileTabName = document.getElementById('file-tab-name');
+const cursorPos = document.getElementById('cursor-pos');
+const outputConsole = document.getElementById('output-console');
+const execStatus = document.getElementById('exec-status');
+const runBtn = document.getElementById('run-btn');
+const runIcon = document.getElementById('run-icon');
+const runLabel = document.getElementById('run-label');
+
+const savedBuffers = {
+    python: LANGUAGE_CONFIG.python.template,
+    cpp: LANGUAGE_CONFIG.cpp.template,
+    javascript: LANGUAGE_CONFIG.javascript.template
+};
+let currentLang = 'python';
+let pyodideInstance = null;
+
+editor.setValue(savedBuffers.python);
+
+editor.on('cursorActivity', () => {
+    const pos = editor.getCursor();
+    cursorPos.textContent = `Ln ${pos.line + 1}, Col ${pos.ch + 1}`;
+});
+
+langSelect.addEventListener('change', () => {
+    savedBuffers[currentLang] = editor.getValue();
+    currentLang = langSelect.value;
+    const cfg = LANGUAGE_CONFIG[currentLang];
+    editor.setOption('mode', cfg.mode);
+    editor.setValue(savedBuffers[currentLang]);
+    fileTabName.textContent = cfg.filename;
+});
+
+document.getElementById('reset-template-btn').addEventListener('click', () => {
+    const cfg = LANGUAGE_CONFIG[currentLang];
+    savedBuffers[currentLang] = cfg.template;
+    editor.setValue(cfg.template);
+});
+
+document.getElementById('copy-code-btn').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(editor.getValue());
+    const label = document.getElementById('copy-btn-label');
+    label.textContent = 'Copied!';
+    setTimeout(() => { label.textContent = 'Copy'; }, 1500);
+});
+
+document.getElementById('clear-output-btn').addEventListener('click', () => {
+    outputConsole.textContent = '';
+    outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-200 overflow-auto whitespace-pre-wrap break-words';
+    execStatus.textContent = 'Cleared';
+    execStatus.className = 'text-[11px] font-mono text-slate-400';
+});
+
+// 1. In-Browser Python Runner (Pyodide WebAssembly)
+async function executePython(code, stdinData) {
+    if (!pyodideInstance) {
+        outputConsole.textContent = 'Loading Python WebAssembly runtime (first run only, ~5s)...';
+        pyodideInstance = await loadPyodide();
+    }
+
+    let stdoutBuffer = '';
+    let stderrBuffer = '';
+    const stdinLines = stdinData.split('\n');
+    let stdinIndex = 0;
+
+    pyodideInstance.setStdout({ batched: (msg) => { stdoutBuffer += msg + '\n'; } });
+    pyodideInstance.setStderr({ batched: (msg) => { stderrBuffer += msg + '\n'; } });
+    pyodideInstance.setStdin({
+        stdin: () => (stdinIndex < stdinLines.length ? stdinLines[stdinIndex++] : '')
+    });
+
+    await pyodideInstance.runPythonAsync(code);
+    return {
+        output: [stdoutBuffer.trimEnd(), stderrBuffer.trimEnd()].filter(Boolean).join('\n'),
+        isError: Boolean(stderrBuffer)
+    };
+}
+
+// 2. In-Browser C++ Runner (JSCPP Interpreter)
+function executeCpp(code, stdinData) {
+    return new Promise((resolve, reject) => {
+        let outputBuffer = '';
+        try {
+            const exitCode = JSCPP.run(code, stdinData, {
+                stdio: {
+                    write: (s) => { outputBuffer += s; }
+                },
+                maxTimeout: 4000
+            });
+            resolve({
+                output: outputBuffer.trimEnd(),
+                isError: exitCode !== 0,
+                exitCode
+            });
+        } catch (err) {
+            reject(err);
+        }
+    });
+}
+
+// 3. In-Browser JavaScript Runner (Sandboxed Web Worker with 4s timeout)
+function executeJavaScript(code) {
+    return new Promise((resolve, reject) => {
+        const workerCode = `
+            const logs = [];
+            const format = (args) => args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+            console.log = (...args) => logs.push(format(args));
+            console.warn = (...args) => logs.push('[WARN] ' + format(args));
+            console.error = (...args) => logs.push('[ERR] ' + format(args));
+            self.onmessage = function(e) {
+                try {
+                    const fn = new Function(e.data);
+                    fn();
+                    self.postMessage({ ok: true, output: logs.join('\\n') });
+                } catch (err) {
+                    self.postMessage({ ok: false, error: err.toString(), output: logs.join('\\n') });
+                }
+            };
+        `;
+        const blob = new Blob([workerCode], { type: 'application/javascript' });
+        const worker = new Worker(URL.createObjectURL(blob));
+
+        const timer = setTimeout(() => {
+            worker.terminate();
+            reject(new Error('Execution timed out after 4000ms (check for infinite loops).'));
+        }, 4000);
+
+        worker.onmessage = (e) => {
+            clearTimeout(timer);
+            worker.terminate();
+            if (e.data.ok) {
+                resolve({ output: e.data.output, isError: false });
+            } else {
+                const combined = [e.data.output, e.data.error].filter(Boolean).join('\n');
+                resolve({ output: combined, isError: true });
+            }
+        };
+
+        worker.postMessage(code);
+    });
+}
+
+async function runCode() {
+    const sourceCode = editor.getValue();
+    const stdinData = document.getElementById('stdin-input').value;
+
+    if (!sourceCode.trim()) {
+        outputConsole.textContent = 'Error: Editor is empty.';
+        return;
+    }
+
+    runBtn.disabled = true;
+    runIcon.className = 'fa-solid fa-circle-notch fa-spin';
+    runLabel.textContent = 'Running...';
+    execStatus.textContent = 'Running locally...';
+    execStatus.className = 'text-[11px] font-mono text-blue-400';
+
+    const startTime = performance.now();
+
+    try {
+        let result;
+        if (currentLang === 'python') {
+            result = await executePython(sourceCode, stdinData);
+        } else if (currentLang === 'cpp') {
+            result = await executeCpp(sourceCode, stdinData);
+        } else {
+            result = await executeJavaScript(sourceCode);
+        }
+
+        const elapsedMs = Math.round(performance.now() - startTime);
+        outputConsole.textContent = result.output || '(Program exited with no output)';
+
+        if (result.isError) {
+            outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-amber-300 overflow-auto whitespace-pre-wrap break-words';
+            execStatus.textContent = `Completed with warnings/errors (${elapsedMs}ms)`;
+            execStatus.className = 'text-[11px] font-mono text-amber-400';
+        } else {
+            outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-emerald-300 overflow-auto whitespace-pre-wrap break-words';
+            execStatus.textContent = `Exit Code 0 (${elapsedMs}ms)`;
+            execStatus.className = 'text-[11px] font-mono text-emerald-400';
+        }
+    } catch (err) {
+        const elapsedMs = Math.round(performance.now() - startTime);
+        outputConsole.textContent = err.message || String(err);
+        outputConsole.className = 'flex-1 p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-rose-400 overflow-auto whitespace-pre-wrap break-words';
+        execStatus.textContent = `Error (${elapsedMs}ms)`;
+        execStatus.className = 'text-[11px] font-mono text-rose-400';
+    } finally {
+        runBtn.disabled = false;
+        runIcon.className = 'fa-solid fa-play';
+        runLabel.textContent = 'Run Code';
+    }
+}
+
+runBtn.addEventListener('click', runCode);
     </script>
 </body>
 </html>
