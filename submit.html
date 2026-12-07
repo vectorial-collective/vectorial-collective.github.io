@@ -39,7 +39,6 @@
             <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
                 <a href="projects.html" class="hover:text-blue-500 transition-colors">Projects</a>
                 <a href="submit.html" class="text-blue-500 font-semibold">Submit a Project</a>
-                <a href="dashboard.html" onclick="handleDashboardClick(event)" class="hover:text-blue-500 transition-colors">Dashboard</a>
                 <a href="index.html#demo" class="hover:text-blue-500 transition-colors">Live Sim</a>
             </div>
 
@@ -101,10 +100,6 @@
         const { createClient } = supabase;
         const _supabase = createClient('https://aqrcbiwsnkgrgjdxbpes.supabase.co', 'sb_publishable_QXW8wZWU9NAJukzkhmoYiQ_GiunATxY');
 
-        async function handleDashboardClick(event) {
-            event.preventDefault();
-            window.location.href = 'dashboard.html';
-        }
 
         async function checkSubmitSession() {
             const { data: { session } } = await _supabase.auth.getSession();
