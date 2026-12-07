@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vectorial Collective | Student Open-Source Simulations</title>
+    <meta name="description" content="A student-led collective dedicated to providing recognition for proud projects written in Python and C++. From physics calculators and math modeling to rapid software systems, publish portfolio-grade open-source software under the collective.">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="apple-touch-icon" href="assets/logo.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+                            400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+                            800: '#1e40af', 900: '#1e3a8a', 950: '#172554'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .bg-grid-pattern {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        }
+        section[id] {
+            scroll-margin-top: 12vh;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white min-h-screen relative overflow-x-hidden flex flex-col justify-between">
+
+    <!-- Top Hero Span (from top of screen down to the separator above #demo) -->
+    <div class="relative w-full min-h-screen flex flex-col justify-between border-b border-slate-800/80 overflow-hidden bg-[#03050a]">
+        <!-- Full-Width Cinematic Orbital & Atmospheric Horizon Simulation Canvas -->
+        <canvas id="hero-physics-canvas" class="absolute inset-0 w-full h-full z-0 pointer-events-none"></canvas>
+        <!-- Subtle Left-to-Right & Bottom Scrim for Crisp Typography -->
+        <div class="absolute inset-0 bg-gradient-to-r from-[#03050a]/85 via-[#03050a]/35 to-transparent z-10 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#03050a]/50 via-transparent to-[#03050a]/85 z-10 pointer-events-none"></div>
+
+        <!-- Unified Header Navigation -->
+        <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-slate-950/35">
+            <nav class="w-full px-6 lg:px-10 h-16 flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <img src="assets/logo.png" alt="Vectorial Collective Logo" class="w-10 h-10 rounded-xl object-contain group-hover:scale-105 transition-transform bg-black border border-blue-500/30 p-1">
+                    <div class="flex flex-col">
+                        <span class="text-base font-extrabold tracking-wider bg-gradient-to-r from-blue-400 via-sky-300 to-white bg-clip-text text-transparent">VECTORIAL</span>
+                        <span class="text-[10px] tracking-widest text-slate-400 font-mono -mt-1 uppercase">Collective</span>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                    <a href="projects.html" class="hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                        <span>Projects</span>
+                        <span class="text-[10px] bg-blue-900/70 text-blue-300 border border-blue-700/60 px-1.5 py-0.2 rounded-full font-mono">Live</span>
+                    </a>
+                    <a href="submit.html" class="hover:text-blue-400 transition-colors">Submit a Project</a>
+                    <a href="#demo" class="hover:text-blue-400 transition-colors">Live Sim</a>
+                    <a href="#benefits" class="hover:text-blue-400 transition-colors">Why Join</a>
+                    <a href="#workflow" class="hover:text-blue-400 transition-colors">How It Works</a>
+                    <a href="#leadership" class="hover:text-blue-400 transition-colors">Leadership & Vision</a>
+                </div>
+
+                <div id="nav-actions" class="flex items-center gap-3">
+                    <a href="https://github.com/vectorial-collective" target="_blank" rel="noopener noreferrer" 
+                       class="hidden sm:inline-flex items-center gap-2 text-slate-300 hover:text-white bg-slate-900/90 hover:bg-slate-800 px-3.5 py-1.5 rounded-lg border border-slate-700/70 text-xs font-semibold transition-all">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                        <span>GitHub</span>
+                    </a>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative z-20 max-w-6xl w-full mx-auto px-6 py-20 my-auto">
+            <h1 class="text-4xl sm:text-6xl lg:text-[4.5rem] font-black tracking-tight leading-[1.06] mb-6 text-white max-w-4xl">
+                A Computational Engineering &amp; <br class="hidden sm:block">
+                <span class="text-white">
+                    Physics Collection
+                </span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-200/90 max-w-2xl mb-9 leading-relaxed font-normal">
+                A student-run collective engineering high-performance <span class="text-blue-300 font-semibold">C++</span> and <span class="text-blue-300 font-semibold">Python</span> scripts and tools. From physics calculators and math modeling to rapid software systems, we publish portfolio-grade open-source software under the collective.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <a href="https://github.com/vectorial-collective" target="_blank" rel="noopener noreferrer" 
+                   class="w-full sm:w-auto flex items-center justify-center gap-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-3 rounded-xl transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    <span>Explore Repositories</span>
+                </a>
+                <a href="#demo" 
+                   class="w-full sm:w-auto flex items-center justify-center gap-2 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-semibold px-6 py-3 rounded-xl transition-all">
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Try In-Browser Simulator</span>
+                </a>
+            </div>
+        </section>
+
+        <div class="h-4"></div>
+    </div>
+
+    <main class="relative z-10">
+        <!-- Live In-Browser Escape Velocity Simulator Section (#demo) -->
+        <section id="demo" class="max-w-6xl mx-auto px-6 py-16 border-b border-slate-800/70">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
+                    <div>
+                        <span class="text-xs font-mono text-blue-400">Interactive Calculator Demo</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Escape Velocity &amp; Gravitational Simulator</h2>
+                    </div>
+                    <div class="flex items-center gap-2 font-mono text-xs bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-slate-300">G = 6.6743e-11 N·m²/kg²</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-5 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 mb-1.5">Planetary Mass Preset</label>
+                                <select id="mass-preset" onchange="updatePreset()" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-blue-500 outline-none cursor-pointer">
+                                    <option value="5.972e24">Earth (5.972 × 10²⁴ kg)</option>
+                                    <option value="7.342e22">Moon (7.342 × 10²² kg)</option>
+                                    <option value="6.4171e23">Mars (6.417 × 10²³ kg)</option>
+                                    <option value="1.8982e27">Jupiter (1.898 × 10²⁷ kg)</option>
+                                    <option value="custom">Custom Mass...</option>
+                                </select>
+                            </div>
+
+                            <div id="custom-mass-container" class="hidden">
+                                <label class="block text-xs font-mono text-slate-400 mb-1.5">Custom Mass (kg)</label>
+                                <input type="number" id="custom-mass-input" value="5.972e24" oninput="calculateEscapeVelocity()" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-blue-500 outline-none">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label class="text-xs font-mono text-slate-400">Center Distance (R)</label>
+                                    <span id="radius-val" class="text-xs font-mono text-blue-400 font-bold">6,371,000 m</span>
+                                </div>
+                                <input type="range" id="radius-slider" min="1000000" max="50000000" step="100000" value="6371000" oninput="calculateEscapeVelocity()" class="w-full accent-blue-600 bg-slate-900 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-4 text-center">
+                            <span class="text-[10px] font-mono text-blue-400 block mb-1">Calculated Escape Velocity</span>
+                            <div id="result-display" class="text-2xl font-black font-mono text-white">11,186 m/s</div>
+                            <span id="result-kmh" class="text-[11px] font-mono text-slate-400 mt-1 block">40,268 km/h</span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-slate-950 rounded-xl border border-slate-800 flex flex-col items-center justify-center relative overflow-hidden p-4 aspect-video">
+                        <div class="absolute inset-0 bg-grid-pattern opacity-20"></div>
+                        <canvas id="sim-canvas" width="600" height="340" class="w-full h-full object-contain z-10"></canvas>
+                        <div class="absolute bottom-3 left-3 right-3 flex justify-between items-center text-[11px] font-mono text-slate-400 bg-slate-900/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800 z-20">
+                            <span>Programmed and modeled by <a href="https://github.com/dkum34743" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">dkum34743</a></span>
+                            <span class="text-blue-400">Vectorial Physics Engine v2.4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Join Section (#benefits) — Split Editorial Layout -->
+        <section id="benefits" class="max-w-6xl mx-auto px-6 py-16 border-b border-slate-800/70">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <div class="lg:col-span-4">
+                    <span class="text-xs font-mono text-blue-400">Collective Advantages</span>
+                    <h2 class="text-3xl font-bold text-white mt-1.5">Why Build with Vectorial?</h2>
+                </div>
+
+                <div class="lg:col-span-8 divide-y divide-slate-800/80 border-t border-b border-slate-800/80">
+                    <div class="py-5">
+                        <h3 class="text-base font-bold text-white mb-1.5">Open-Source Infrastructure</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">Collaborate on GitHub with structured pull requests, automated webhooks, and real-time team dashboards.</p>
+                    </div>
+                    <div class="py-5">
+                        <h3 class="text-base font-bold text-white mb-1.5">Rigorous Physics Scripts</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">Focus on high-precision numerical computations, orbital mechanics, trajectory calculations, and engineering formulas.</p>
+                    </div>
+                    <div class="py-5">
+                        <h3 class="text-base font-bold text-white mb-1.5">Student-Led Community</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">Connect with passionate peers in #the-forge on Discord to share code snippets, architectural designs, and research.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section (#workflow) -->
+        <section id="workflow" class="max-w-6xl mx-auto px-6 py-16 border-b border-slate-800/70">
+            <div class="mb-10">
+                <span class="text-xs font-mono text-blue-400">Workflow Pipeline</span>
+                <h2 class="text-3xl font-bold text-white mt-1">How It Works</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-mono font-bold text-blue-400 block mb-2">01</span>
+                        <h3 class="text-base font-bold text-white mb-2">Join the Discord</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">Connect with peers and maintainers in #the-forge to coordinate project architecture and review standards.</p>
+                    </div>
+                    <div>
+                        <a href="https://discord.gg" target="_blank" rel="noopener noreferrer" style="background-color: #5865F2;" class="inline-flex items-center justify-center gap-2 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all hover:opacity-90">
+                            <i class="fa-brands fa-discord text-white text-sm"></i>
+                            <span>Join Discord</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-mono font-bold text-blue-400 block mb-2">02</span>
+                        <h3 class="text-base font-bold text-white mb-2">Submit Your Project</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">Share your simulation or open-source repository through our submission workflow to get reviewed and listed.</p>
+                    </div>
+                    <div>
+                        <a href="submit.html" class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold px-4 py-2.5 rounded-xl text-xs transition-all">
+                            <i class="fa-solid fa-paper-plane text-blue-400 text-xs"></i>
+                            <span>Submit a Project</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-xl p-6">
+                    <span class="text-xs font-mono font-bold text-blue-400 block mb-2">03</span>
+                    <h3 class="text-base font-bold text-white mb-2">Create or Join Projects</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Start your own repositories or join active team projects via secure contribution share links.</p>
+                </div>
+
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-xl p-6">
+                    <span class="text-xs font-mono font-bold text-blue-400 block mb-2">04</span>
+                    <h3 class="text-base font-bold text-white mb-2">Sync &amp; Deploy</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Push commits, track activity telemetry in your member dashboard, and publish open-source software.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leadership & Mission Combined Asymmetric Section (#leadership) -->
+        <section id="leadership" class="max-w-6xl mx-auto px-6 py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <!-- Left Column: Founder -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div>
+                        <span class="text-xs font-mono text-blue-400">Leadership &amp; Vision</span>
+                        <h2 class="text-3xl font-bold text-white mt-1">Meet the Founder</h2>
+                    </div>
+
+                    <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-4">
+                            <img src="assets/IMG_8027.jpg" alt="Divyansh Kumar" class="w-16 h-16 rounded-xl object-cover border border-blue-500/30 shrink-0">
+                            <div>
+                                <h3 class="text-lg font-bold text-white">Divyansh Kumar</h3>
+                                <span class="text-xs font-mono text-blue-300 block">Founder &amp; Lead Architect</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            A high school junior passionate about computational physics, simulation mechanics, and open-source software systems. Vectorial Collective was founded to build rigorous, high-precision tools and provide student developers a platform to publish portfolio-grade software.
+                        </p>
+
+                        <a href="https://github.com/dkum34743" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-blue-400 hover:underline inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                            <span>@dkum34743</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Mission -->
+                <div class="lg:col-span-7 space-y-5 lg:pl-6 lg:border-l lg:border-slate-800/80">
+                    <h2 class="text-3xl font-bold text-white">Our Mission</h2>
+                    <h3 class="text-lg font-bold text-slate-200">Provide Recognition and Growth for All</h3>
+
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Vectorial Collective was founded by Divy for one reason: he could not find anywhere where he could display his work and develop his programming skills—so he built Vectorial Collective himself. It is an open-source collective that allows developers of all skill levels to display their physics-and STEM-related works while receiving feedback and polishing their skills.
+                    </p>
+
+                    <blockquote class="border-l-2 border-blue-500 pl-4 py-1 text-sm text-blue-200 leading-relaxed">
+                        Vectorial Collective's goal can be simplified into a single statement: <span class="text-white font-semibold">to allow scientists of all backgrounds and skill levels to receive recognition for their work while also providing open-source tools that can be used by any STEM enthusiast around the world.</span>
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to Top Button (appears on scroll) -->
+    <button id="back-to-top-btn"
+            type="button"
+            aria-label="Back to top"
+            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+            class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 bg-slate-900/90 hover:bg-blue-600 text-slate-200 hover:text-white border border-slate-700/80 hover:border-blue-500 backdrop-blur-md px-3.5 py-2.5 rounded-xl text-xs font-mono font-semibold shadow-lg transition-all duration-200 opacity-0 translate-y-3 pointer-events-none cursor-pointer">
+        <i class="fa-solid fa-arrow-up text-xs"></i>
+        <span>Top</span>
+    </button>
+
+    <footer class="w-full px-6 lg:px-10 py-10 border-t border-slate-800/80 text-slate-500 text-xs">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <img src="assets/logo.png" alt="Logo" class="w-7 h-7 rounded-lg object-contain bg-black border border-blue-500/30 p-0.5">
+                <span class="text-slate-300 font-semibold">Vectorial Collective</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400">Copyright &copy; Vectorial Collective 2026</span>
+        </div>
+    </footer>
+
+    <!-- Simulation Script -->
+    <script>
+        const { createClient } = supabase;
+        const _supabase = createClient('https://aqrcbiwsnkgrgjdxbpes.supabase.co', 'sb_publishable_QXW8wZWU9NAJukzkhmoYiQ_GiunATxY');
+
+        async function checkIndexSession() {
+            const { data: { session } } = await _supabase.auth.getSession();
+            if (session) {
+                const actionsContainer = document.getElementById('nav-actions');
+                if (actionsContainer) {
+                    const dashboardBtn = document.createElement('a');
+                    dashboardBtn.href = 'dashboard.html';
+                    dashboardBtn.className = 'inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition-all';
+                    dashboardBtn.innerHTML = `<i class="fa-solid fa-gauge-high text-xs"></i><span>Dashboard</span>`;
+                    actionsContainer.prepend(dashboardBtn);
+                }
+            }
+        }
+
+        checkIndexSession();
+
+        // Full-Width Cinematic Orbital Horizon & Multi-Body Simulation
+        (function initCinematicOrbitalHero() {
+            const canvas = document.getElementById('hero-physics-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let stars = [];
+            let cloudBands = [];
+            let purpleOrbiters = [];
+            let simTime = 0;
+
+            const starPalette = [
+                '224, 242, 254', // O/B blue-white
+                '248, 250, 252', // A/F crisp white
+                '254, 243, 199', // G warm solar
+                '253, 186, 116', // K amber
+                '165, 243, 252'  // cyan-tinted star
+            ];
+
+            function buildScene() {
+                stars = Array.from({ length: Math.min(220, Math.floor((width * height) / 6500)) }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height * 0.78,
+                    r: Math.random() * 1.45 + 0.35,
+                    rgb: starPalette[Math.floor(Math.random() * starPalette.length)],
+                    baseAlpha: Math.random() * 0.65 + 0.2,
+                    twinkleSpeed: Math.random() * 0.02 + 0.005,
+                    phase: Math.random() * Math.PI * 2
+                }));
+
+                cloudBands = Array.from({ length: 18 }, (_, i) => ({
+                    angleOffset: (Math.random() - 0.5) * 1.3,
+                    radialOffset: 16 + Math.random() * 130,
+                    arcSpan: 0.14 + Math.random() * 0.34,
+                    thickness: 2 + Math.random() * 6,
+                    speed: (Math.random() * 0.00018 + 0.00006) * (i % 2 === 0 ? 1 : -1),
+                    alpha: Math.random() * 0.14 + 0.04,
+                    warmth: Math.random()
+                }));
+
+                purpleOrbiters = Array.from({ length: 34 }, (_, i) => ({
+                    angle: (Math.PI * 2 * i) / 34,
+                    speed: 0.034 + (i % 5) * 0.008,
+                    bandOffset: 56 + (i % 7) * 14,
+                    tilt: Math.sin(i * 1.7) * 0.055,
+                    size: 2.1 + (i % 3) * 0.85,
+                    trail: []
+                }));
+            }
+
+            function resizeCanvas() {
+                const parent = canvas.parentElement;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = parent.clientWidth;
+                height = parent.clientHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                buildScene();
+            }
+
+            // Large circular arc sweeping across the full width from left to right
+            function getHorizonGeometry() {
+                const span = Math.max(width, 900);
+                const planetRadius = span * 1.35;
+                const centerX = width * 0.52;
+                const centerY = height * 0.86 + planetRadius;
+                return { centerX, centerY, planetRadius };
+            }
+
+            function drawStars() {
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    const twinkle = 0.72 + 0.28 * Math.sin(simTime * s.twinkleSpeed * 60 + s.phase);
+                    ctx.fillStyle = `rgba(${s.rgb}, ${s.baseAlpha * twinkle})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function drawPlanetaryHorizon() {
+                const { centerX, centerY, planetRadius } = getHorizonGeometry();
+                const limbY = centerY - planetRadius;
+
+                // Multi-layered atmospheric scattering glow above the sunlit limb
+                const atmoGlow = ctx.createRadialGradient(
+                    width * 0.68, limbY - 10, planetRadius * 0.96,
+                    width * 0.58, limbY - 40, planetRadius * 1.14
+                );
+                atmoGlow.addColorStop(0.0, 'rgba(251, 146, 60, 0.34)');   // Warm solar/amber horizon edge
+                atmoGlow.addColorStop(0.22, 'rgba(56, 189, 248, 0.28)');  // Atmospheric cyan-blue
+                atmoGlow.addColorStop(0.52, 'rgba(59, 130, 246, 0.10)');  // Upper stratosphere blue
+                atmoGlow.addColorStop(1.0, 'rgba(3, 5, 10, 0)');
+
+                ctx.save();
+                ctx.fillStyle = atmoGlow;
+                ctx.fillRect(0, 0, width, height);
+                ctx.restore();
+
+                // Planetary surface body
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, planetRadius, 0, Math.PI * 2);
+
+                const surfaceGrad = ctx.createLinearGradient(0, limbY, width, height);
+                surfaceGrad.addColorStop(0.0, '#0f2942');
+                surfaceGrad.addColorStop(0.18, '#091626');
+                surfaceGrad.addColorStop(0.55, '#050b14');
+                surfaceGrad.addColorStop(1.0, '#020408');
+                ctx.fillStyle = surfaceGrad;
+                ctx.fill();
+
+                // Clip inside planet to draw subtle drifting cloud/weather striations
+                ctx.clip();
+                const baseAngle = -Math.PI / 2;
+                for (let i = 0; i < cloudBands.length; i++) {
+                    const band = cloudBands[i];
+                    const a = baseAngle + band.angleOffset + simTime * band.speed;
+                    const r = planetRadius + band.radialOffset;
+                    const startA = a - band.arcSpan * 0.5;
+                    const endA = a + band.arcSpan * 0.5;
+
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, r, startA, endA);
+                    ctx.strokeStyle = band.warmth > 0.65
+                        ? `rgba(253, 186, 116, ${band.alpha})`
+                        : `rgba(125, 211, 252, ${band.alpha})`;
+                    ctx.lineWidth = band.thickness;
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Crisp sunlit limb rim (warm gold on right/center-right fading to cool sky-blue)
+                ctx.save();
+                const rimGrad = ctx.createLinearGradient(0, limbY, width, limbY + 40);
+                rimGrad.addColorStop(0.0, 'rgba(56, 189, 248, 0.25)');
+                rimGrad.addColorStop(0.45, 'rgba(125, 211, 252, 0.75)');
+                rimGrad.addColorStop(0.75, 'rgba(253, 186, 116, 0.92)');
+                rimGrad.addColorStop(1.0, 'rgba(251, 146, 60, 0.45)');
+
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, planetRadius, -Math.PI * 0.65, -Math.PI * 0.35);
+                ctx.strokeStyle = rimGrad;
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawStarAndPurpleOrbiters() {
+                const { centerX, centerY, planetRadius } = getHorizonGeometry();
+
+                // Distant solar star in upper-right sky
+                const sunX = width * 0.82;
+                const sunY = Math.max(120, height * 0.24);
+                const sunR = Math.min(width, height) * 0.034;
+
+                ctx.save();
+                // Outer solar corona
+                const corona = ctx.createRadialGradient(sunX, sunY, sunR * 0.5, sunX, sunY, sunR * 4.8);
+                corona.addColorStop(0.0, 'rgba(254, 249, 195, 0.55)');
+                corona.addColorStop(0.25, 'rgba(251, 191, 36, 0.24)');
+                corona.addColorStop(0.6, 'rgba(234, 88, 12, 0.08)');
+                corona.addColorStop(1.0, 'rgba(3, 5, 10, 0)');
+                ctx.fillStyle = corona;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, sunR * 4.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Solar photosphere core
+                const sunGrad = ctx.createRadialGradient(
+                    sunX - sunR * 0.25, sunY - sunR * 0.25, sunR * 0.1,
+                    sunX, sunY, sunR
+                );
+                sunGrad.addColorStop(0.0, '#ffffff');
+                sunGrad.addColorStop(0.35, '#fef08a');
+                sunGrad.addColorStop(0.78, '#f59e0b');
+                sunGrad.addColorStop(1.0, '#c2410c');
+                ctx.fillStyle = sunGrad;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Purple particles rapidly orbiting higher above the planetary horizon
+                for (let i = 0; i < purpleOrbiters.length; i++) {
+                    const p = purpleOrbiters[i];
+                    p.angle += p.speed;
+
+                    const arcSpan = Math.PI * 0.62;
+                    const normalized = ((p.angle % (Math.PI * 2)) / (Math.PI * 2));
+                    const theta = -Math.PI * 0.5 + (normalized - 0.5) * arcSpan;
+                    const altitudeBoost = Math.min(width, height) * 0.085;
+                    const r = planetRadius + altitudeBoost + p.bandOffset + Math.sin(p.angle * 2) * 8;
+
+                    const px = centerX + Math.cos(theta) * r;
+                    const py = centerY + Math.sin(theta) * r + p.tilt * 145;
+
+                    p.trail.push({ x: px, y: py });
+                    if (p.trail.length > 20) p.trail.shift();
+
+                    for (let t = 1; t < p.trail.length; t++) {
+                        const ratio = t / p.trail.length;
+                        ctx.beginPath();
+                        ctx.moveTo(p.trail[t - 1].x, p.trail[t - 1].y);
+                        ctx.lineTo(p.trail[t].x, p.trail[t].y);
+                        ctx.strokeStyle = `rgba(192, 132, 252, ${ratio * 0.68})`;
+                        ctx.lineWidth = ratio * (p.size * 1.15);
+                        ctx.stroke();
+                    }
+
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(192, 132, 252, 0.95)';
+                    ctx.shadowBlur = 13;
+                    ctx.fillStyle = i % 3 === 0 ? '#f3e8ff' : '#c084fc';
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function animateHero() {
+                simTime += 1;
+                ctx.clearRect(0, 0, width, height);
+                drawStars();
+                drawPlanetaryHorizon();
+                drawStarAndPurpleOrbiters();
+                requestAnimationFrame(animateHero);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            animateHero();
+        })();
+
+        // Back-to-top button visibility on scroll
+        (function initBackToTop() {
+            const btn = document.getElementById('back-to-top-btn');
+            if (!btn) return;
+
+            function toggleBackToTop() {
+                const scrolled = window.scrollY || document.documentElement.scrollTop || 0;
+                if (scrolled > 360) {
+                    btn.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+                    btn.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                } else {
+                    btn.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                    btn.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+                }
+            }
+
+            window.addEventListener('scroll', toggleBackToTop, { passive: true });
+            toggleBackToTop();
+        })();
+
+        // Simulator Logic
+        function updatePreset() {
+            const preset = document.getElementById('mass-preset').value;
+            const customContainer = document.getElementById('custom-mass-container');
+            if (preset === 'custom') {
+                customContainer.classList.remove('hidden');
+            } else {
+                customContainer.classList.add('hidden');
+                document.getElementById('custom-mass-input').value = preset;
+            }
+            calculateEscapeVelocity();
+        }
+
+        function calculateEscapeVelocity() {
+            const G = 6.6743e-11;
+            const preset = document.getElementById('mass-preset').value;
+            let M = preset === 'custom' ? parseFloat(document.getElementById('custom-mass-input').value) : parseFloat(preset);
+            if (isNaN(M)) M = 5.972e24;
+
+            const R = parseFloat(document.getElementById('radius-slider').value);
+            document.getElementById('radius-val').innerText = R.toLocaleString() + ' m';
+
+            const escapeVelocity = Math.round(Math.sqrt((2 * G * M) / R));
+            const kmh = Math.round(escapeVelocity * 3.6);
+
+            document.getElementById('result-display').innerText = escapeVelocity.toLocaleString() + ' m/s';
+            document.getElementById('result-kmh').innerText = kmh.toLocaleString() + ' km/h';
+
+            drawSimulation(R);
+        }
+
+        // Canvas Rendering
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        let angle = 0;
+
+        function drawSimulation(radius) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 45, 0, Math.PI * 2);
+            const gradient = ctx.createRadialGradient(cx - 15, cy - 15, 5, cx, cy, 45);
+            gradient.addColorStop(0, '#60a5fa');
+            gradient.addColorStop(1, '#1d4ed8');
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#93c5fd';
+            ctx.stroke();
+
+            const orbitRadius = 90 + ((radius - 1000000) / 49000000) * 50;
+            ctx.beginPath();
+            ctx.arc(cx, cy, orbitRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.25)';
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            angle += 0.02;
+            const px = cx + Math.cos(angle) * orbitRadius;
+            const py = cy + Math.sin(angle) * orbitRadius;
+
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#38bdf8';
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function animate() {
+            const R = parseFloat(document.getElementById('radius-slider').value);
+            drawSimulation(R);
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
